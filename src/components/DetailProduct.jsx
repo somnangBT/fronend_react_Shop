@@ -203,7 +203,18 @@ const DetailProduct = () => {
               <div className="detail-main-image">
                 <img
                   src={productImages[activeImage]}
+                  alt=""
+                  aria-hidden="true"
+                  className="detail-poster-blur"
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = defaultImg;
+                  }}
+                />
+                <img
+                  src={productImages[activeImage]}
                   alt={product.pro_name}
+                  className="detail-poster-img"
                   onError={(e) => {
                     e.target.onerror = null;
                     e.target.src = defaultImg;

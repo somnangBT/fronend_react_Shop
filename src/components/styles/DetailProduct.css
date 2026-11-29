@@ -975,3 +975,46 @@
     font-size: 1.75rem;
   }
 }
+
+
+/* Landscape 16:10 Poster Framing on Product Detail Page */
+.detail-main-image-container {
+  aspect-ratio: 16 / 10 !important;
+  background: #0f172a;
+}
+
+.detail-main-image {
+  padding: 0.5rem;
+  overflow: hidden;
+}
+
+.detail-poster-blur {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  filter: blur(20px) brightness(0.45) saturate(1.2) !important;
+  transform: scale(1.12) !important;
+  z-index: 1 !important;
+  animation: none !important;
+  pointer-events: none;
+}
+
+.detail-main-image img.detail-poster-img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  border-radius: 10px;
+  position: relative;
+  z-index: 2;
+  animation: none !important;
+}
+
+.detail-thumbnail {
+  aspect-ratio: 16 / 10 !important;
+}

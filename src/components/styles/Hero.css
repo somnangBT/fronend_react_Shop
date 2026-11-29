@@ -1290,9 +1290,9 @@ body {
   }
 }
 
-/* Poster Image Fit & Ambient Backdrop Framing in Hero Showcase */
+/* Poster Image Fit & Ambient Backdrop Framing in Hero Showcase (Landscape 16:10) */
 .hero-product-showcase {
-  height: 430px;
+  height: 375px;
 }
 
 .hero-product-item {
@@ -1301,21 +1301,30 @@ body {
 }
 
 .hero-product-main {
-  width: 64%;
-  height: 395px;
+  width: 82%;
+  height: auto;
 }
 
 .hero-product-secondary {
-  width: 38%;
-  height: 220px;
+  width: 48%;
+  height: auto;
+}
+
+.hero-product-2 {
+  top: 6%;
+}
+
+.hero-product-3 {
+  bottom: 8%;
 }
 
 .hero-product-image-wrapper {
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
+  aspect-ratio: 16 / 10;
   height: auto !important;
-  padding: 0.55rem;
+  padding: 0.35rem;
   position: relative;
   display: flex;
   align-items: center;
@@ -1325,7 +1334,7 @@ body {
 }
 
 .hero-product-secondary .hero-product-image-wrapper {
-  padding: 0.35rem;
+  padding: 0.25rem;
 }
 
 .hero-poster-blur {
@@ -1413,23 +1422,23 @@ body {
 
 @media (max-width: 991px) {
   .hero-product-showcase {
-    height: 410px;
+    height: 360px;
   }
 
   .hero-product-main {
-    width: 72%;
-    height: 360px;
+    width: 86%;
+    height: auto;
   }
 }
 
 @media (max-width: 576px) {
   .hero-product-showcase {
-    height: 340px !important;
+    height: 300px !important;
   }
 
   .hero-product-main {
-    width: 92% !important;
-    height: 325px !important;
+    width: 96% !important;
+    height: auto !important;
   }
 
   .hero-product-secondary,

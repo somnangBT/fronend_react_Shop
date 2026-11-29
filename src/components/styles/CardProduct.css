@@ -1031,7 +1031,10 @@ body {
 
 .product-image-wrapper {
   background: #0f172a;
-  padding: 0.65rem;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  padding: 0.35rem;
   position: relative;
   overflow: hidden;
 }
