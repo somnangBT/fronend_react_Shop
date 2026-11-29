@@ -1428,7 +1428,12 @@ body {
   }
 
   .hero-product-main {
-    width: 88% !important;
-    height: 315px !important;
+    width: 92% !important;
+    height: 325px !important;
+  }
+
+  .hero-product-secondary,
+  .hero-product-floating-elements {
+    display: none !important;
   }
 }
