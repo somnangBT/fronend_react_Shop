@@ -93,11 +93,50 @@ const resolveHeroMedia = (raw, baseUrl, autoplayMuted = true) => {
   return { type: 'image', src: val };
 };
 
+const IMAGE_SLIDE_DURATION_MS = 5000;
+const IFRAME_SLIDE_DURATION_MS = 10000;
+
+const SLOT_DEFAULTS = [
+  {
+    key: 'image1',
+    videoBadge: '🎬 វីដេអូផលិតផលប្រចាំហាង',
+    imageBadge: '🌟 ទំនិញពេញនិយមប្រចាំហាង',
+    badgeTone: 'amber',
+    title: 'ទំនិញគុណភាពល្អ & តម្លៃសមរម្យ',
+    subtitle: '🛍️ លក់គ្រប់មុខ • ដឹកជញ្ជូនទូទាំងប្រទេស',
+    thumbLabel: 'ពេញនិយម',
+    actionType: 'scrollProducts',
+  },
+  {
+    key: 'image2',
+    videoBadge: '🛍️ វីដេអូទំនិញចម្រុះ',
+    imageBadge: '🛍️ ទំនិញចម្រុះ',
+    badgeTone: 'emerald',
+    title: 'ជ្រើសរើសទំនិញគ្រប់ប្រភេទ',
+    subtitle: '✨ មើលទំនិញថ្មីៗ និងប្រូម៉ូសិនពិសេស',
+    thumbLabel: 'ទំនិញចម្រុះ',
+    actionType: 'categoryAll',
+  },
+  {
+    key: 'image3',
+    videoBadge: '⚡ វីដេអូសេវា KHQR Pay',
+    imageBadge: '⚡ KHQR Pay',
+    badgeTone: 'orange',
+    title: 'Bakong & ABA KHQR',
+    subtitle: '💳 ទូទាត់រហ័ស សុវត្ថិភាព ២៤ ម៉ោង',
+    thumbLabel: 'KHQR Pay',
+    actionType: 'checkout',
+  },
+];
+
 const Hero = () => {
   const navigate = useNavigate();
-  const [heroData, setHeroData] = useState(null);
+  const [heroList, setHeroList] = useState([]);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
   const [isVideoMuted, setIsVideoMuted] = useState(true);
-  const mainVideoRef = useRef(null);
+  const [videoProgress, setVideoProgress] = useState(0);
+  const videoRefs = useRef([]);
 
   useEffect(() => {
     const fetchHeroData = async () => {
@@ -107,8 +146,8 @@ const Hero = () => {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }
         const result = await response.json();
-        if (result.status === 'success' && result.data.length > 0) {
-          setHeroData(result.data[0]);
+        if (result.status === 'success' && Array.isArray(result.data) && result.data.length > 0) {
+          setHeroList(result.data);
         }
       } catch (err) {
         console.error('Fetch Error:', err);
@@ -129,32 +168,170 @@ const Hero = () => {
   };
 
   const baseUrl = `${API_URL}/storage/`;
-  const mainMedia = resolveHeroMedia(heroData?.image1, baseUrl, true);
-  const sideMedia1 = resolveHeroMedia(heroData?.image2, baseUrl, true);
-  const sideMedia2 = resolveHeroMedia(heroData?.image3, baseUrl, true);
+  const primaryHero = heroList[0] || null;
+
+  // Build ordered showcase slides across image1/image2/image3 of active backend hero entries
+  const showcaseSlides = React.useMemo(() => {
+    const items = [];
+    const sourceRows = heroList.length > 0 ? heroList : [{}];
+
+    sourceRows.forEach((row, rowIdx) => {
+      SLOT_DEFAULTS.forEach((slotMeta, slotIdx) => {
+        const rawValue = row?.[slotMeta.key];
+        if (rowIdx > 0 && (!rawValue || !String(rawValue).trim())) {
+          return;
+        }
+        if (rowIdx === 0 && heroList.length > 0 && (!rawValue || !String(rawValue).trim()) && slotIdx > 0) {
+          return;
+        }
+
+        const media = resolveHeroMedia(rawValue, baseUrl, true);
+        const slidePrefix = heroList.length > 1 ? `Slide ${rowIdx + 1} • ` : '';
+        items.push({
+          id: `${row?.id || 'default'}-${slotMeta.key}-${items.length}`,
+          media,
+          badge: media.type === 'video' ? slotMeta.videoBadge : slotMeta.imageBadge,
+          badgeTone: slotMeta.badgeTone,
+          title: slotMeta.title,
+          subtitle: `${slidePrefix}${slotMeta.subtitle}`,
+          thumbLabel: heroList.length > 1 ? `${slotMeta.thumbLabel} ${rowIdx + 1}` : slotMeta.thumbLabel,
+          actionType: slotMeta.actionType,
+        });
+      });
+    });
+
+    if (items.length === 0) {
+      items.push({
+        id: 'fallback-slide-0',
+        media: { type: 'image', src: '/logo512.png' },
+        badge: SLOT_DEFAULTS[0].imageBadge,
+        badgeTone: SLOT_DEFAULTS[0].badgeTone,
+        title: SLOT_DEFAULTS[0].title,
+        subtitle: SLOT_DEFAULTS[0].subtitle,
+        thumbLabel: SLOT_DEFAULTS[0].thumbLabel,
+        actionType: 'scrollProducts',
+      });
+    }
+
+    return items;
+  }, [heroList, baseUrl]);
+
+  const totalSlides = showcaseSlides.length;
+  const safeActiveIndex = totalSlides > 0 ? activeIndex % totalSlides : 0;
+  const activeSlide = showcaseSlides[safeActiveIndex] || showcaseSlides[0];
+
+  const goToNextSlide = React.useCallback(() => {
+    if (totalSlides <= 1) return;
+    setVideoProgress(0);
+    setActiveIndex((prev) => (prev + 1) % totalSlides);
+  }, [totalSlides]);
+
+  const goToPrevSlide = React.useCallback(() => {
+    if (totalSlides <= 1) return;
+    setVideoProgress(0);
+    setActiveIndex((prev) => (prev - 1 + totalSlides) % totalSlides);
+  }, [totalSlides]);
+
+  const selectSlide = (idx) => {
+    if (idx === safeActiveIndex) return;
+    setVideoProgress(0);
+    setActiveIndex(idx);
+  };
+
+  // Keep only the active slide's video playing from the start; pause inactive videos
+  useEffect(() => {
+    videoRefs.current.forEach((videoEl, idx) => {
+      if (!videoEl) return;
+      if (idx === safeActiveIndex) {
+        videoEl.currentTime = 0;
+        videoEl.muted = isVideoMuted;
+        const playPromise = videoEl.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            videoEl.muted = true;
+            setIsVideoMuted(true);
+            videoEl.play().catch(() => {});
+          });
+        }
+      } else {
+        videoEl.pause();
+        videoEl.currentTime = 0;
+      }
+    });
+  }, [safeActiveIndex, totalSlides]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Sync mute state cleanly to active video element
+  useEffect(() => {
+    const activeVideo = videoRefs.current[safeActiveIndex];
+    if (activeVideo) {
+      activeVideo.muted = isVideoMuted;
+    }
+  }, [isVideoMuted, safeActiveIndex]);
+
+  // Auto-advance timer for image & iframe slides (video slides advance cleanly onEnded)
+  useEffect(() => {
+    if (totalSlides <= 1 || !activeSlide) return undefined;
+    if (activeSlide.media.type === 'video') {
+      // Safety fallback in case an external video exceeds 45s or stalls before firing onEnded
+      const safetyTimer = setTimeout(() => {
+        goToNextSlide();
+      }, 45000);
+      return () => clearTimeout(safetyTimer);
+    }
+
+    if (isPaused) return undefined;
+    const delay = activeSlide.media.type === 'iframe' ? IFRAME_SLIDE_DURATION_MS : IMAGE_SLIDE_DURATION_MS;
+    const timer = setTimeout(() => {
+      goToNextSlide();
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [safeActiveIndex, totalSlides, activeSlide, isPaused, goToNextSlide]);
 
   const toggleMainVideoSound = (e) => {
     e.stopPropagation();
     const nextMuted = !isVideoMuted;
     setIsVideoMuted(nextMuted);
-    if (mainVideoRef.current) {
-      mainVideoRef.current.muted = nextMuted;
+    const activeVideo = videoRefs.current[safeActiveIndex];
+    if (activeVideo) {
+      activeVideo.muted = nextMuted;
     }
   };
 
-  const renderShowcaseMedia = (media, altText, isMain = false) => {
+  const handleSlideAction = (actionType) => {
+    if (actionType === 'categoryAll') {
+      handleCategoryJump('all');
+    } else if (actionType === 'checkout') {
+      navigate('/checkout');
+    } else {
+      const productsElem = document.getElementById('products');
+      if (productsElem) {
+        productsElem.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        navigate('/products');
+      }
+    }
+  };
+
+  const renderSlideMedia = (slide, idx) => {
+    const { media, title } = slide;
+    const isActive = idx === safeActiveIndex;
+
     if (media.type === 'iframe') {
       return (
         <div className="hero-product-image hero-iframe-container">
-          <iframe
-            src={media.src}
-            title={altText}
-            className={`hero-poster-iframe ${isMain ? '' : 'is-passive'}`}
-            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-            allowFullScreen
-            loading="lazy"
-            referrerPolicy="strict-origin-when-cross-origin"
-          />
+          {isActive ? (
+            <iframe
+              src={media.src}
+              title={title}
+              className="hero-poster-iframe"
+              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          ) : (
+            <div className="hero-iframe-placeholder">🎬 Embed Video Ready</div>
+          )}
         </div>
       );
     }
@@ -164,7 +341,7 @@ const Hero = () => {
         <>
           <video
             src={media.src}
-            autoPlay
+            autoPlay={isActive}
             muted
             loop
             playsInline
@@ -172,29 +349,33 @@ const Hero = () => {
             className="hero-poster-blur"
           />
           <div className="hero-product-glow"></div>
-          <div className={isMain ? 'hero-product-image' : 'hero-product-image hero-side-media'}>
+          <div className="hero-product-image">
             <video
-              ref={isMain ? mainVideoRef : null}
+              ref={(el) => {
+                videoRefs.current[idx] = el;
+              }}
               src={media.src}
               className="hero-poster-video"
-              autoPlay
-              muted={isMain ? isVideoMuted : true}
-              loop
+              autoPlay={isActive}
+              muted={isActive ? isVideoMuted : true}
+              loop={totalSlides <= 1}
               playsInline
+              preload="metadata"
               poster="/logo512.png"
+              onTimeUpdate={(e) => {
+                if (!isActive) return;
+                const el = e.currentTarget;
+                if (el.duration > 0) {
+                  setVideoProgress(Math.min(100, (el.currentTime / el.duration) * 100));
+                }
+              }}
+              onEnded={() => {
+                if (isActive && totalSlides > 1) {
+                  goToNextSlide();
+                }
+              }}
             />
           </div>
-          {isMain && (
-            <button
-              type="button"
-              className="hero-video-sound-btn"
-              onClick={toggleMainVideoSound}
-              title={isVideoMuted ? 'បើកសំឡេងវីដេអូ' : 'បិទសំឡេងវីដេអូ'}
-              aria-label={isVideoMuted ? 'បើកសំឡេងវីដេអូ' : 'បិទសំឡេងវីដេអូ'}
-            >
-              {isVideoMuted ? '🔇' : '🔊'}
-            </button>
-          )}
         </>
       );
     }
@@ -211,12 +392,12 @@ const Hero = () => {
             e.target.src = '/logo512.png';
           }}
         />
-        <div className={isMain ? 'hero-product-glow' : 'hero-product-glow small'}></div>
-        <div className={isMain ? 'hero-product-image' : 'hero-product-image hero-side-media'}>
+        <div className="hero-product-glow"></div>
+        <div className="hero-product-image">
           <img
             src={media.src}
-            alt={altText}
-            className="hero-poster-img"
+            alt={title}
+            className={`hero-poster-img ${isActive ? 'is-ken-burns' : ''}`}
             onError={(e) => {
               e.target.onerror = null;
               e.target.src = '/logo512.png';
@@ -224,6 +405,44 @@ const Hero = () => {
           />
         </div>
       </>
+    );
+  };
+
+  const renderThumbMedia = (slide) => {
+    const { media, title } = slide;
+    if (media.type === 'video') {
+      return (
+        <div className="hero-thumb-media-box">
+          <video
+            src={media.src}
+            muted
+            playsInline
+            preload="metadata"
+            className="hero-thumb-video"
+          />
+          <span className="hero-thumb-play">▶</span>
+        </div>
+      );
+    }
+    if (media.type === 'iframe') {
+      return (
+        <div className="hero-thumb-media-box hero-thumb-embed-badge">
+          <span>🎬</span>
+        </div>
+      );
+    }
+    return (
+      <div className="hero-thumb-media-box">
+        <img
+          src={media.src}
+          alt={title}
+          className="hero-thumb-img"
+          onError={(e) => {
+            e.target.onerror = null;
+            e.target.src = '/logo512.png';
+          }}
+        />
+      </div>
     );
   };
 
@@ -246,8 +465,8 @@ const Hero = () => {
             <span className="hero-title-accent">ទំនិញគ្រប់មុខ គុណភាពខ្ពស់ • ទូទាត់ KHQR &amp; ដឹកជញ្ជូនរហ័ស</span>
           </h1>
           <p className="hero-description">
-            {heroData?.description && heroData.description.trim().length > 15
-              ? heroData.description.trim()
+            {primaryHero?.description && primaryHero.description.trim().length > 15
+              ? primaryHero.description.trim()
               : 'សូមស្វាគមន៍មកកាន់ LuckShop! ទីផ្សារលក់ទំនិញគ្រប់ប្រភេទតាមអនឡាញ ងាយស្រួលជ្រើសរើស តម្លៃសមរម្យ ទូទាត់ងាយស្រួលតាម Bakong KHQR ឬ ABA KHQR ជាមួយការតាមដានដឹកជញ្ជូនច្បាស់លាស់ ៣ ដំណាក់កាល!'}
           </p>
 
@@ -355,59 +574,140 @@ const Hero = () => {
         </div>
 
         <div className="hero-image-container">
-          <div className="hero-product-showcase">
-            {/* Main Showcase Item */}
-            <div className="hero-product-item hero-product-main">
+          <div
+            className="hero-product-showcase hero-carousel-showcase"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+          >
+            {/* Main Interactive Carousel Stage */}
+            <div className="hero-product-item hero-carousel-card">
               <KhmerCorner position="top-left" />
               <KhmerCorner position="bottom-right" />
-              {mainMedia.type !== 'iframe' && (
-                <div className="hero-product-badge" style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)' }}>
-                  {mainMedia.type === 'video' ? '🎬 វីដេអូផលិតផលប្រចាំហាង' : '🌟 ទំនិញពេញនិយមប្រចាំហាង'}
+
+              {activeSlide.media.type !== 'iframe' && (
+                <div className={`hero-product-badge hero-badge-tone-${activeSlide.badgeTone || 'amber'}`}>
+                  {activeSlide.badge}
                 </div>
               )}
-              <div className="hero-product-image-wrapper">
-                {renderShowcaseMedia(mainMedia, 'LuckShop Featured', true)}
+
+              {totalSlides > 1 && (
+                <div className="hero-carousel-counter">
+                  {safeActiveIndex + 1} / {totalSlides}
+                </div>
+              )}
+
+              <div className="hero-carousel-viewport">
+                <div
+                  className="hero-carousel-track"
+                  style={{ transform: `translateX(-${safeActiveIndex * 100}%)` }}
+                >
+                  {showcaseSlides.map((slide, idx) => (
+                    <div key={slide.id} className="hero-carousel-slide">
+                      <div className="hero-product-image-wrapper">
+                        {renderSlideMedia(slide, idx)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {activeSlide.media.type === 'video' && (
+                  <button
+                    type="button"
+                    className="hero-video-sound-btn"
+                    onClick={toggleMainVideoSound}
+                    title={isVideoMuted ? 'បើកសំឡេងវីដេអូ' : 'បិទសំឡេងវីដេអូ'}
+                    aria-label={isVideoMuted ? 'បើកសំឡេងវីដេអូ' : 'បិទសំឡេងវីដេអូ'}
+                  >
+                    {isVideoMuted ? '🔇' : '🔊'}
+                  </button>
+                )}
+
+                {totalSlides > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      className="hero-carousel-nav hero-carousel-prev"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        goToPrevSlide();
+                      }}
+                      aria-label="រូបភាពមុន"
+                      title="មុន"
+                    >
+                      ‹
+                    </button>
+                    <button
+                      type="button"
+                      className="hero-carousel-nav hero-carousel-next"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        goToNextSlide();
+                      }}
+                      aria-label="រូបភាពបន្ទាប់"
+                      title="បន្ទាប់"
+                    >
+                      ›
+                    </button>
+                  </>
+                )}
               </div>
-              <div className="hero-product-info">
-                <h3 className="hero-product-name">ទំនិញគុណភាពល្អ &amp; តម្លៃសមរម្យ</h3>
-                <span className="hero-product-subtag">🛍️ លក់គ្រប់មុខ • ដឹកជញ្ជូនទូទាំងប្រទេស</span>
+
+              <div
+                className="hero-product-info hero-carousel-info"
+                onClick={() => handleSlideAction(activeSlide.actionType)}
+                style={{ cursor: 'pointer' }}
+                title="ចុចដើម្បីមើលបន្ថែម"
+              >
+                <div className="hero-carousel-info-text">
+                  <h3 className="hero-product-name">{activeSlide.title}</h3>
+                  <span className="hero-product-subtag">{activeSlide.subtitle}</span>
+                </div>
+                <span className="hero-carousel-cta-arrow" aria-hidden="true">→</span>
               </div>
             </div>
 
-            {/* Secondary Showcase Card 1 */}
-            <div
-              className="hero-product-item hero-product-secondary hero-product-2"
-              onClick={() => handleCategoryJump('all')}
-              style={{ cursor: 'pointer' }}
-              title="ចុចដើម្បីមើលមុខទំនិញទាំងអស់"
-            >
-              <div className="hero-subcard-badge fresh">🛍️ ទំនិញចម្រុះ</div>
-              <div className="hero-product-image-wrapper">
-                {renderShowcaseMedia(sideMedia1, 'LuckShop Products', false)}
+            {/* All Slide Previews Strip (Visible without Overlapping) */}
+            {totalSlides > 1 && (
+              <div
+                className="hero-carousel-thumbs"
+                style={{ gridTemplateColumns: `repeat(${Math.min(totalSlides, 3)}, minmax(0, 1fr))` }}
+              >
+                {showcaseSlides.map((slide, idx) => {
+                  const isActive = idx === safeActiveIndex;
+                  const progressDuration =
+                    slide.media.type === 'iframe' ? `${IFRAME_SLIDE_DURATION_MS}ms` : `${IMAGE_SLIDE_DURATION_MS}ms`;
+                  return (
+                    <button
+                      key={`thumb-${slide.id}`}
+                      type="button"
+                      className={`hero-thumb-item ${isActive ? 'is-active' : ''}`}
+                      onClick={() => selectSlide(idx)}
+                      aria-label={`មើល Slide ${idx + 1}: ${slide.thumbLabel}`}
+                    >
+                      {renderThumbMedia(slide)}
+                      <div className="hero-thumb-meta">
+                        <span className="hero-thumb-num">{idx + 1}</span>
+                        <span className="hero-thumb-title">{slide.thumbLabel}</span>
+                      </div>
+                      {isActive && (
+                        <span
+                          key={`prog-${safeActiveIndex}-${slide.id}`}
+                          className={`hero-thumb-progress ${slide.media.type === 'video' ? 'is-video' : 'is-timed'}`}
+                          style={
+                            slide.media.type === 'video'
+                              ? { width: `${videoProgress}%` }
+                              : {
+                                  animationDuration: progressDuration,
+                                  animationPlayState: isPaused ? 'paused' : 'running',
+                                }
+                          }
+                        />
+                      )}
+                    </button>
+                  );
+                })}
               </div>
-              <div className="hero-subcard-label">ជ្រើសរើសទំនិញគ្រប់ប្រភេទ</div>
-            </div>
-
-            {/* Secondary Showcase Card 2 */}
-            <div
-              className="hero-product-item hero-product-secondary hero-product-3"
-              onClick={() => navigate('/checkout')}
-              style={{ cursor: 'pointer' }}
-              title="ទូទាត់ងាយស្រួលតាម KHQR"
-            >
-              <div className="hero-subcard-badge cooked">⚡ KHQR Pay</div>
-              <div className="hero-product-image-wrapper">
-                {renderShowcaseMedia(sideMedia2, 'KHQR Fast Payment', false)}
-              </div>
-              <div className="hero-subcard-label">Bakong &amp; ABA KHQR</div>
-            </div>
-
-            {/* Floating Icons */}
-            <div className="hero-product-floating-elements">
-              <div className="hero-floating-element hero-float-1">🛍️</div>
-              <div className="hero-floating-element hero-float-2">📦</div>
-              <div className="hero-floating-element hero-float-3">✨</div>
-            </div>
+            )}
           </div>
 
           <div className="hero-stats">
