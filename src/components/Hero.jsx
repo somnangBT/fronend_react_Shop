@@ -1,12 +1,94 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './styles/Hero.css';
 import { useNavigate } from 'react-router-dom';
 import { KhmerDivider, KhmerCorner, KhmerTevada, KhmerPhkaChan } from './KhmerOrnament';
 import { API_BASE_URL as API_URL } from '../config/api';
 
+const resolveHeroMedia = (raw, baseUrl, autoplayMuted = true) => {
+  if (!raw || typeof raw !== 'string') {
+    return { type: 'image', src: '/logo512.png' };
+  }
+
+  let val = raw.trim();
+  const iframeSrcMatch = val.match(/<iframe[^>]+src=["']([^"']+)["']/i);
+  if (iframeSrcMatch && iframeSrcMatch[1]) {
+    val = iframeSrcMatch[1].replace(/&amp;/g, '&').trim();
+  }
+
+  if (!val) {
+    return { type: 'image', src: '/logo512.png' };
+  }
+
+  if (val.startsWith('//')) {
+    val = `https:${val}`;
+  } else if (!/^https?:\/\//i.test(val) && !val.startsWith('/')) {
+    val = `${baseUrl}${val.replace(/^\/+/, '')}`;
+  }
+
+  // Direct video files (.mp4, .webm, .mov, .m4v, .ogv) or Cloudinary video URLs
+  if (/\.(mp4|webm|mov|m4v|ogv)(\?.*|#.*)?$/i.test(val) || /\/video\/upload\//i.test(val)) {
+    return { type: 'video', src: val };
+  }
+
+  // YouTube (watch, youtu.be, shorts, embed)
+  const ytMatch = val.match(/(?:youtube\.com\/(?:watch\?.*?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i);
+  if (ytMatch && ytMatch[1]) {
+    const id = ytMatch[1];
+    const autoParams = autoplayMuted ? `autoplay=1&mute=1&loop=1&playlist=${id}` : 'autoplay=0';
+    return {
+      type: 'iframe',
+      src: `https://www.youtube.com/embed/${id}?${autoParams}&playsinline=1&rel=0&modestbranding=1`,
+    };
+  }
+
+  // Vimeo
+  const vimeoMatch = val.match(/(?:player\.)?vimeo\.com\/(?:video\/)?(\d+)/i);
+  if (vimeoMatch && vimeoMatch[1]) {
+    return {
+      type: 'iframe',
+      src: `https://player.vimeo.com/video/${vimeoMatch[1]}?autoplay=1&muted=1&loop=1&background=1`,
+    };
+  }
+
+  // TikTok
+  const tiktokMatch = val.match(/tiktok\.com\/(?:@[^/]+\/video|embed\/v2)\/(\d+)/i);
+  if (tiktokMatch && tiktokMatch[1]) {
+    return {
+      type: 'iframe',
+      src: `https://www.tiktok.com/embed/v2/${tiktokMatch[1]}`,
+    };
+  }
+
+  // Google Drive video preview
+  const driveMatch = val.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([A-Za-z0-9_-]+)/i);
+  if (driveMatch && driveMatch[1]) {
+    return {
+      type: 'iframe',
+      src: `https://drive.google.com/file/d/${driveMatch[1]}/preview`,
+    };
+  }
+
+  // Facebook video URL
+  if (/facebook\.com\/.*\/videos\/|fb\.watch\//i.test(val) && !/facebook\.com\/plugins\/video\.php/i.test(val)) {
+    return {
+      type: 'iframe',
+      src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(val)}&show_text=false&autoplay=1&mute=1`,
+    };
+  }
+
+  // Any explicit embed/player URL
+  if (/\/embed\b|player\.|facebook\.com\/plugins\/video\.php/i.test(val)) {
+    return { type: 'iframe', src: val };
+  }
+
+  return { type: 'image', src: val };
+};
+
 const Hero = () => {
   const navigate = useNavigate();
   const [heroData, setHeroData] = useState(null);
+  const [isVideoMuted, setIsVideoMuted] = useState(true);
+  const mainVideoRef = useRef(null);
 
   useEffect(() => {
     const fetchHeroData = async () => {
@@ -38,13 +120,103 @@ const Hero = () => {
   };
 
   const baseUrl = `${API_URL}/storage/`;
-  const resolveHeroImage = (raw) => {
-    if (!raw) return '/logo512.png';
-    return raw.startsWith('http') ? raw : `${baseUrl}${raw.replace(/^\/+/, '')}`;
+  const mainMedia = resolveHeroMedia(heroData?.image1, baseUrl, true);
+  const sideMedia1 = resolveHeroMedia(heroData?.image2, baseUrl, true);
+  const sideMedia2 = resolveHeroMedia(heroData?.image3, baseUrl, true);
+
+  const toggleMainVideoSound = (e) => {
+    e.stopPropagation();
+    const nextMuted = !isVideoMuted;
+    setIsVideoMuted(nextMuted);
+    if (mainVideoRef.current) {
+      mainVideoRef.current.muted = nextMuted;
+    }
   };
-  const mainPosterSrc = resolveHeroImage(heroData?.image1);
-  const sidePosterSrc1 = resolveHeroImage(heroData?.image2);
-  const sidePosterSrc2 = resolveHeroImage(heroData?.image3);
+
+  const renderShowcaseMedia = (media, altText, isMain = false) => {
+    if (media.type === 'iframe') {
+      return (
+        <div className="hero-product-image hero-iframe-container">
+          <iframe
+            src={media.src}
+            title={altText}
+            className={`hero-poster-iframe ${isMain ? '' : 'is-passive'}`}
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+            loading="lazy"
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        </div>
+      );
+    }
+
+    if (media.type === 'video') {
+      return (
+        <>
+          <video
+            src={media.src}
+            autoPlay
+            muted
+            loop
+            playsInline
+            aria-hidden="true"
+            className="hero-poster-blur"
+          />
+          <div className="hero-product-glow"></div>
+          <div className={isMain ? 'hero-product-image' : 'hero-product-image hero-side-media'}>
+            <video
+              ref={isMain ? mainVideoRef : null}
+              src={media.src}
+              className="hero-poster-video"
+              autoPlay
+              muted={isMain ? isVideoMuted : true}
+              loop
+              playsInline
+              poster="/logo512.png"
+            />
+          </div>
+          {isMain && (
+            <button
+              type="button"
+              className="hero-video-sound-btn"
+              onClick={toggleMainVideoSound}
+              title={isVideoMuted ? 'បើកសំឡេងវីដេអូ' : 'បិទសំឡេងវីដេអូ'}
+              aria-label={isVideoMuted ? 'បើកសំឡេងវីដេអូ' : 'បិទសំឡេងវីដេអូ'}
+            >
+              {isVideoMuted ? '🔇' : '🔊'}
+            </button>
+          )}
+        </>
+      );
+    }
+
+    return (
+      <>
+        <img
+          src={media.src}
+          alt=""
+          aria-hidden="true"
+          className="hero-poster-blur"
+          onError={(e) => {
+            e.target.onerror = null;
+            e.target.src = '/logo512.png';
+          }}
+        />
+        <div className={isMain ? 'hero-product-glow' : 'hero-product-glow small'}></div>
+        <div className={isMain ? 'hero-product-image' : 'hero-product-image hero-side-media'}>
+          <img
+            src={media.src}
+            alt={altText}
+            className="hero-poster-img"
+            onError={(e) => {
+              e.target.onerror = null;
+              e.target.src = '/logo512.png';
+            }}
+          />
+        </div>
+      </>
+    );
+  };
 
   return (
     <section className="hero-section khmer-bg-watermark">
@@ -179,32 +351,13 @@ const Hero = () => {
             <div className="hero-product-item hero-product-main">
               <KhmerCorner position="top-left" />
               <KhmerCorner position="bottom-right" />
-              <div className="hero-product-badge" style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)' }}>
-                🌟 ទំនិញពេញនិយមប្រចាំហាង
-              </div>
-              <div className="hero-product-image-wrapper">
-                <img
-                  src={mainPosterSrc}
-                  alt=""
-                  aria-hidden="true"
-                  className="hero-poster-blur"
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = '/logo512.png';
-                  }}
-                />
-                <div className="hero-product-glow"></div>
-                <div className="hero-product-image">
-                  <img
-                    src={mainPosterSrc}
-                    alt="LuckShop Featured"
-                    className="hero-poster-img"
-                    onError={(e) => {
-                      e.target.onerror = null;
-                      e.target.src = '/logo512.png';
-                    }}
-                  />
+              {mainMedia.type !== 'iframe' && (
+                <div className="hero-product-badge" style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)' }}>
+                  {mainMedia.type === 'video' ? '🎬 វីដេអូផលិតផលប្រចាំហាង' : '🌟 ទំនិញពេញនិយមប្រចាំហាង'}
                 </div>
+              )}
+              <div className="hero-product-image-wrapper">
+                {renderShowcaseMedia(mainMedia, 'LuckShop Featured', true)}
               </div>
               <div className="hero-product-info">
                 <h3 className="hero-product-name">ទំនិញគុណភាពល្អ &amp; តម្លៃសមរម្យ</h3>
@@ -221,26 +374,7 @@ const Hero = () => {
             >
               <div className="hero-subcard-badge fresh">🛍️ ទំនិញចម្រុះ</div>
               <div className="hero-product-image-wrapper">
-                <img
-                  src={sidePosterSrc1}
-                  alt=""
-                  aria-hidden="true"
-                  className="hero-poster-blur"
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = '/logo512.png';
-                  }}
-                />
-                <div className="hero-product-glow small"></div>
-                <img
-                  src={sidePosterSrc1}
-                  alt="LuckShop Products"
-                  className="hero-poster-img"
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = '/logo512.png';
-                  }}
-                />
+                {renderShowcaseMedia(sideMedia1, 'LuckShop Products', false)}
               </div>
               <div className="hero-subcard-label">ជ្រើសរើសទំនិញគ្រប់ប្រភេទ</div>
             </div>
@@ -254,26 +388,7 @@ const Hero = () => {
             >
               <div className="hero-subcard-badge cooked">⚡ KHQR Pay</div>
               <div className="hero-product-image-wrapper">
-                <img
-                  src={sidePosterSrc2}
-                  alt=""
-                  aria-hidden="true"
-                  className="hero-poster-blur"
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = '/logo512.png';
-                  }}
-                />
-                <div className="hero-product-glow small"></div>
-                <img
-                  src={sidePosterSrc2}
-                  alt="KHQR Fast Payment"
-                  className="hero-poster-img"
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = '/logo512.png';
-                  }}
-                />
+                {renderShowcaseMedia(sideMedia2, 'KHQR Fast Payment', false)}
               </div>
               <div className="hero-subcard-label">Bakong &amp; ABA KHQR</div>
             </div>
