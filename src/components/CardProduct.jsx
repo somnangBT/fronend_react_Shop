@@ -324,6 +324,11 @@ const CardProduct = () => {
                 ? parseFloat(calculateDiscountedPrice(rawPrice, discountPct))
                 : rawPrice;
               const hasEffectiveDiscount = discountPct > 0 && finalPriceNum.toFixed(2) !== rawPrice.toFixed(2);
+              const resolvedImgSrc = product.image
+                ? product.image.startsWith("http")
+                  ? product.image
+                  : `${API_URL}${product.image.startsWith("/") ? "" : "/"}${product.image}`
+                : "/logo512.png";
 
               return (
                 <div
@@ -335,6 +340,17 @@ const CardProduct = () => {
                   <KhmerCorner position="top-right" />
 
                   <div className="product-image-wrapper">
+                    <img
+                      src={resolvedImgSrc}
+                      alt=""
+                      aria-hidden="true"
+                      loading="lazy"
+                      className="product-poster-blur"
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = "/logo512.png";
+                      }}
+                    />
                     {/* Non-overlapping top-left badge stack */}
                     <div className="product-badges-stack">
                       {hasEffectiveDiscount && (
@@ -357,13 +373,7 @@ const CardProduct = () => {
 
                     <div className="product-image">
                       <img
-                        src={
-                          product.image
-                            ? product.image.startsWith("http")
-                              ? product.image
-                              : `${API_URL}${product.image.startsWith("/") ? "" : "/"}${product.image}`
-                            : "/logo512.png"
-                        }
+                        src={resolvedImgSrc}
                         alt={product.pro_name || "Product Image"}
                         loading="lazy"
                         onError={(e) => {

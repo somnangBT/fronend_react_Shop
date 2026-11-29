@@ -38,6 +38,13 @@ const Hero = () => {
   };
 
   const baseUrl = `${API_URL}/storage/`;
+  const resolveHeroImage = (raw) => {
+    if (!raw) return '/logo512.png';
+    return raw.startsWith('http') ? raw : `${baseUrl}${raw.replace(/^\/+/, '')}`;
+  };
+  const mainPosterSrc = resolveHeroImage(heroData?.image1);
+  const sidePosterSrc1 = resolveHeroImage(heroData?.image2);
+  const sidePosterSrc2 = resolveHeroImage(heroData?.image3);
 
   return (
     <section className="hero-section khmer-bg-watermark">
@@ -176,15 +183,22 @@ const Hero = () => {
                 🌟 ទំនិញពេញនិយមប្រចាំហាង
               </div>
               <div className="hero-product-image-wrapper">
+                <img
+                  src={mainPosterSrc}
+                  alt=""
+                  aria-hidden="true"
+                  className="hero-poster-blur"
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = '/logo512.png';
+                  }}
+                />
                 <div className="hero-product-glow"></div>
                 <div className="hero-product-image">
                   <img
-                    src={
-                      heroData?.image1
-                        ? (heroData.image1.startsWith('http') ? heroData.image1 : `${baseUrl}${heroData.image1}`)
-                        : '/logo512.png'
-                    }
+                    src={mainPosterSrc}
                     alt="LuckShop Featured"
+                    className="hero-poster-img"
                     onError={(e) => {
                       e.target.onerror = null;
                       e.target.src = '/logo512.png';
@@ -207,14 +221,21 @@ const Hero = () => {
             >
               <div className="hero-subcard-badge fresh">🛍️ ទំនិញចម្រុះ</div>
               <div className="hero-product-image-wrapper">
+                <img
+                  src={sidePosterSrc1}
+                  alt=""
+                  aria-hidden="true"
+                  className="hero-poster-blur"
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = '/logo512.png';
+                  }}
+                />
                 <div className="hero-product-glow small"></div>
                 <img
-                  src={
-                    heroData?.image2
-                      ? (heroData.image2.startsWith('http') ? heroData.image2 : `${baseUrl}${heroData.image2}`)
-                      : '/logo512.png'
-                  }
+                  src={sidePosterSrc1}
                   alt="LuckShop Products"
+                  className="hero-poster-img"
                   onError={(e) => {
                     e.target.onerror = null;
                     e.target.src = '/logo512.png';
@@ -233,14 +254,21 @@ const Hero = () => {
             >
               <div className="hero-subcard-badge cooked">⚡ KHQR Pay</div>
               <div className="hero-product-image-wrapper">
+                <img
+                  src={sidePosterSrc2}
+                  alt=""
+                  aria-hidden="true"
+                  className="hero-poster-blur"
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = '/logo512.png';
+                  }}
+                />
                 <div className="hero-product-glow small"></div>
                 <img
-                  src={
-                    heroData?.image3
-                      ? (heroData.image3.startsWith('http') ? heroData.image3 : `${baseUrl}${heroData.image3}`)
-                      : '/logo512.png'
-                  }
+                  src={sidePosterSrc2}
                   alt="KHQR Fast Payment"
+                  className="hero-poster-img"
                   onError={(e) => {
                     e.target.onerror = null;
                     e.target.src = '/logo512.png';
