@@ -239,7 +239,7 @@ const CardProduct = () => {
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="🔍 វាយឈ្មោះ លេខកូដ ឬតម្លៃទំនិញ... (ស្វែងរកអូតូភ្លាមៗ)"
+            placeholder="🔍 ស្វែងរកឈ្មោះ កូដ ឬតម្លៃទំនិញ..."
             aria-label="ស្វែងរកទំនិញ"
             style={{
               width: '100%',
@@ -318,6 +318,12 @@ const CardProduct = () => {
           <div className="products-grid">
             {filteredProducts.map((product) => {
               const catName = product.category?.cat_name || "ទំនិញ";
+              const rawPrice = parseFloat(product.price) || 0;
+              const discountPct = parseFloat(product.discount) || 0;
+              const finalPriceNum = discountPct > 0
+                ? parseFloat(calculateDiscountedPrice(rawPrice, discountPct))
+                : rawPrice;
+              const hasEffectiveDiscount = discountPct > 0 && finalPriceNum.toFixed(2) !== rawPrice.toFixed(2);
 
               return (
                 <div
@@ -327,26 +333,28 @@ const CardProduct = () => {
                   onClick={() => handleViewDetails(product.pro_id)}
                 >
                   <KhmerCorner position="top-right" />
-                  {/* Category Pill Tag */}
-                  <div className="product-type-pill">
-                    {catName}
-                  </div>
-
-                  {parseFloat(product.discount) > 0 && (
-                    <div className="product-badge discount-badge">
-                      {product.discount}% OFF
-                    </div>
-                  )}
-
-                  {product.qty > 0 && product.qty < 10 && (
-                    <div className="product-badge limited-badge">នៅសល់តិច</div>
-                  )}
-
-                  {product.qty >= 50 && (
-                    <div className="product-badge bestseller-badge">🔥 ដាច់ខ្លាំង</div>
-                  )}
 
                   <div className="product-image-wrapper">
+                    {/* Non-overlapping top-left badge stack */}
+                    <div className="product-badges-stack">
+                      {hasEffectiveDiscount && (
+                        <div className="product-badge discount-badge">
+                          -{discountPct}% OFF
+                        </div>
+                      )}
+                      {product.qty > 0 && product.qty < 10 && (
+                        <div className="product-badge limited-badge">នៅសល់តិច</div>
+                      )}
+                      {product.qty >= 50 && (
+                        <div className="product-badge bestseller-badge">🔥 ដាច់ខ្លាំង</div>
+                      )}
+                    </div>
+
+                    {/* High-contrast Category Pill Tag at bottom-left of image */}
+                    <div className="product-type-pill">
+                      {catName}
+                    </div>
+
                     <div className="product-image">
                       <img
                         src={
@@ -380,22 +388,22 @@ const CardProduct = () => {
                     )}
 
                     <div className="product-price-row">
-                      {parseFloat(product.discount) > 0 ? (
+                      {hasEffectiveDiscount ? (
                         <>
                           <div className="product-price discounted-price">
-                            ${calculateDiscountedPrice(product.price, product.discount)}
+                            ${finalPriceNum.toFixed(2)}
                           </div>
                           <div className="product-price-original">
-                            ${parseFloat(product.price).toFixed(2)}
+                            ${rawPrice.toFixed(2)}
                           </div>
                         </>
                       ) : (
                         <div className="product-price">
-                          ${parseFloat(product.price).toFixed(2)}
+                          ${rawPrice.toFixed(2)}
                         </div>
                       )}
                       <span className="product-price-riel">
-                        ({formatKHR(parseFloat(product.discount) > 0 ? calculateDiscountedPrice(product.price, product.discount) : product.price)})
+                        ({formatKHR(finalPriceNum)})
                       </span>
                     </div>
                   </div>

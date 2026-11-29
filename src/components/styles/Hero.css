@@ -1209,3 +1209,83 @@ body {
     display: none;
   }
 }
+
+/* Responsive Hero Polish & Khmer Wrapping Fixes */
+.hero-section {
+  height: auto !important;
+  min-height: calc(100vh - 80px);
+  padding: 3.5rem 0 4.5rem;
+}
+
+@media (max-width: 991px) {
+  .hero-section {
+    padding: 2.5rem 0 3.5rem;
+  }
+
+  .hero-content {
+    max-width: 100%;
+    text-align: center;
+  }
+
+  .hero-description {
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .hero-cta-group {
+    justify-content: center;
+  }
+
+  .hero-product-badge {
+    max-width: calc(100% - 2rem);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-title {
+    font-size: 2.15rem !important;
+    line-height: 1.25 !important;
+  }
+
+  .hero-title-accent {
+    font-size: 1.55rem !important;
+    line-height: 1.5 !important;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  .hero-badge {
+    font-size: 0.82rem !important;
+    padding: 0.45rem 0.9rem !important;
+    max-width: 100%;
+  }
+
+  .hero-description {
+    font-size: 0.98rem !important;
+    line-height: 1.75 !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-container {
+    padding: 0 1rem !important;
+  }
+
+  .hero-title {
+    font-size: 1.9rem !important;
+  }
+
+  .hero-title-accent {
+    font-size: 1.3rem !important;
+    line-height: 1.55 !important;
+  }
+
+  .hero-badge {
+    font-size: 0.76rem !important;
+    padding: 0.4rem 0.75rem !important;
+  }
+}

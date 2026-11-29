@@ -472,19 +472,19 @@ const Login = () => {
           <div className="login-header">
             <h1 className="login-title">
               {isForgotPassword
-                ? 'Reset Password'
+                ? 'កំណត់ពាក្យសម្ងាត់ថ្មី'
                 : isSignUp
-                ? 'Create Account'
-                : 'Welcome Back'}
+                ? 'បង្កើតគណនីថ្មី'
+                : 'សូមស្វាគមន៍ត្រឡប់មកវិញ'}
             </h1>
             <p className="login-subtitle">
               {isForgotPassword
                 ? resetStep === 1
-                  ? 'Enter your email to receive a 6-digit verification code'
-                  : 'Enter the 6-digit code and set your new password'
+                  ? 'បញ្ចូលអ៊ីមែលរបស់អ្នក ដើម្បីទទួលលេខកូដផ្ទៀងផ្ទាត់ ៦ ខ្ទង់'
+                  : 'បញ្ចូលលេខកូដ ៦ ខ្ទង់ និងកំណត់ពាក្យសម្ងាត់ថ្មី'
                 : isSignUp
-                ? 'Create your LuckShop account'
-                : 'Login to access your account'}
+                ? 'បង្កើតគណនី LuckShop របស់អ្នកដើម្បីទិញទំនិញរហ័ស'
+                : 'ចូលគណនីដើម្បីបន្តការទិញទំនិញ និងតាមដានការបញ្ជាទិញ'}
             </p>
           </div>
 
@@ -501,7 +501,7 @@ const Login = () => {
             resetStep === 1 ? (
               <form className="login-form" onSubmit={handleRequestResetCode}>
                 <div className="form-group">
-                  <label htmlFor="reset-email">Email Address</label>
+                  <label htmlFor="reset-email">អាសយដ្ឋានអ៊ីមែល (Email)</label>
                   <div className="input-wrapper">
                     <input
                       type="email"
@@ -510,7 +510,7 @@ const Login = () => {
                       value={resetData.email}
                       onChange={handleResetChange}
                       required
-                      placeholder="Enter your account email"
+                      placeholder="បញ្ចូលអ៊ីមែលគណនីរបស់អ្នក"
                       disabled={isLoading}
                     />
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="input-icon">
@@ -522,13 +522,13 @@ const Login = () => {
                 </div>
 
                 <button type="submit" className="login-btn" disabled={isLoading}>
-                  {isLoading ? 'Sending Request...' : 'Send Reset Code'}
+                  {isLoading ? 'កំពុងផ្ញើសំណើ...' : 'ផ្ញើលេខកូដកំណត់ឡើងវិញ'}
                   <div className="btn-glow"></div>
                 </button>
 
                 <div className="login-footer">
                   <p>
-                    Remember your password?{' '}
+                    ចាំពាក្យសម្ងាត់វិញហើយឬ?{' '}
                     <button
                       type="button"
                       className="switch-form-btn"
@@ -538,7 +538,7 @@ const Login = () => {
                       }}
                       disabled={isLoading}
                     >
-                      Back to Log In
+                      ត្រឡប់ទៅចូលគណនី
                     </button>
                   </p>
                 </div>
@@ -660,7 +660,7 @@ const Login = () => {
             signupStep === 1 ? (
               <form className="login-form" onSubmit={handleSendRegisterCode}>
                 <div className="form-group">
-                  <label htmlFor="name">Full Name</label>
+                  <label htmlFor="name">ឈ្មោះពេញ (Full Name)</label>
                   <div className="input-wrapper">
                     <input
                       type="text"
@@ -669,7 +669,7 @@ const Login = () => {
                       value={signupData.name}
                       onChange={handleSignupChange}
                       required
-                      placeholder="Enter your full name"
+                      placeholder="បញ្ចូលឈ្មោះពេញរបស់អ្នក"
                       disabled={isLoading}
                     />
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="input-icon">
@@ -680,7 +680,7 @@ const Login = () => {
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="signup-contact">Gmail or Phone Number</label>
+                  <label htmlFor="signup-contact">Gmail ឬ លេខទូរស័ព្ទ</label>
                   <div className="input-wrapper">
                     <input
                       type="text"
@@ -712,7 +712,7 @@ const Login = () => {
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="signup-password">Password</label>
+                  <label htmlFor="signup-password">ពាក្យសម្ងាត់ (យ៉ាងតិច ៦ ខ្ទង់)</label>
                   <div className="input-wrapper">
                     <input
                       type={showPassword ? "text" : "password"}
@@ -721,7 +721,7 @@ const Login = () => {
                       value={signupData.password}
                       onChange={handleSignupChange}
                       required
-                      placeholder="Create a password (min 6)"
+                      placeholder="បង្កើតពាក្យសម្ងាត់ (យ៉ាងតិច ៦ តួអក្សរ)"
                       disabled={isLoading}
                     />
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="input-icon">
@@ -732,6 +732,7 @@ const Login = () => {
                       className="password-toggle"
                       onClick={togglePasswordVisibility}
                       disabled={isLoading}
+                      aria-label={showPassword ? "លាក់ពាក្យសម្ងាត់" : "បង្ហាញពាក្យសម្ងាត់"}
                     >
                       {showPassword ? (
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
@@ -750,7 +751,7 @@ const Login = () => {
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="password_confirmation">Confirm Password</label>
+                  <label htmlFor="password_confirmation">បញ្ជាក់ពាក្យសម្ងាត់</label>
                   <div className="input-wrapper">
                     <input
                       type={showPassword ? "text" : "password"}
@@ -759,7 +760,7 @@ const Login = () => {
                       value={signupData.password_confirmation}
                       onChange={handleSignupChange}
                       required
-                      placeholder="Confirm your password"
+                      placeholder="វាយបញ្ជាក់ពាក្យសម្ងាត់ម្តងទៀត"
                       disabled={isLoading}
                     />
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="input-icon">
@@ -780,7 +781,7 @@ const Login = () => {
 
                 <div className="login-footer">
                   <p>
-                    Already have an account?{' '}
+                    មានគណនីរួចហើយមែនទេ?{' '}
                     <button
                       type="button"
                       className="switch-form-btn"
@@ -791,7 +792,7 @@ const Login = () => {
                       }}
                       disabled={isLoading}
                     >
-                      Log In
+                      ចូលគណនី (Log In)
                     </button>
                   </p>
                 </div>
@@ -871,7 +872,7 @@ const Login = () => {
           ) : (
             <form className="login-form" onSubmit={handleSubmit}>
               <div className="form-group">
-                <label htmlFor="email">Email or Phone Number</label>
+                <label htmlFor="email">អ៊ីមែល ឬ លេខទូរស័ព្ទ</label>
                 <div className="input-wrapper">
                   <input
                     type="text"
@@ -880,7 +881,7 @@ const Login = () => {
                     value={formData.email}
                     onChange={handleChange}
                     required
-                    placeholder="Enter your Gmail or phone number"
+                    placeholder="បញ្ចូល Gmail ឬ លេខទូរស័ព្ទរបស់អ្នក"
                     disabled={isLoading}
                   />
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="input-icon">
@@ -893,14 +894,14 @@ const Login = () => {
 
               <div className="form-group">
                 <div className="password-header">
-                  <label htmlFor="password">Password</label>
+                  <label htmlFor="password">ពាក្យសម្ងាត់ (Password)</label>
                   <button
                     type="button"
                     className="forgot-password"
                     onClick={handleForgotPassword}
                     disabled={isLoading}
                   >
-                    Forgot Password?
+                    ភ្លេចពាក្យសម្ងាត់?
                   </button>
                 </div>
                 <div className="input-wrapper">
@@ -911,7 +912,7 @@ const Login = () => {
                     value={formData.password}
                     onChange={handleChange}
                     required
-                    placeholder="Enter your password"
+                    placeholder="បញ្ចូលពាក្យសម្ងាត់"
                     disabled={isLoading}
                   />
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" className="input-icon">
@@ -922,6 +923,7 @@ const Login = () => {
                     className="password-toggle"
                     onClick={togglePasswordVisibility}
                     disabled={isLoading}
+                    aria-label={showPassword ? "លាក់ពាក្យសម្ងាត់" : "បង្ហាញពាក្យសម្ងាត់"}
                   >
                     {showPassword ? (
                       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
@@ -948,7 +950,7 @@ const Login = () => {
                     disabled={isLoading}
                   />
                   <span className="checkmark"></span>
-                  <span>Remember me</span>
+                  <span>ចងចាំខ្ញុំ (Remember me)</span>
                 </label>
               </div>
 
@@ -957,13 +959,13 @@ const Login = () => {
                 className="login-btn"
                 disabled={isLoading}
               >
-                {isLoading ? 'Logging In...' : 'Log In'}
+                {isLoading ? 'កំពុងចូលគណនី...' : 'ចូលគណនី (Log In)'}
                 <div className="btn-glow"></div>
               </button>
 
               <div className="login-footer">
                 <p>
-                  Don't have an account?{' '}
+                  មិនទាន់មានគណនីមែនទេ?{' '}
                   <button
                     type="button"
                     className="switch-form-btn"
@@ -975,7 +977,7 @@ const Login = () => {
                     }}
                     disabled={isLoading}
                   >
-                    Sign Up
+                    ចុះឈ្មោះ (Sign Up)
                   </button>
                 </p>
               </div>

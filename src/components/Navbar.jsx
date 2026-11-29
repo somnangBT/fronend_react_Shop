@@ -17,6 +17,7 @@ const Navbar = () => {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const dropdownRef = useRef(null);
+  const searchInputRef = useRef(null);
   const searchDebounceRef = useRef(null);
 
   // Handle scroll event to change navbar style when scrolled
@@ -66,6 +67,20 @@ const Navbar = () => {
     };
   }, []);
 
+  useEffect(() => {
+    if (!isSearchOpen) return undefined;
+    if (searchInputRef.current) {
+      searchInputRef.current.focus();
+    }
+    const handleEsc = (event) => {
+      if (event.key === 'Escape') {
+        setIsSearchOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [isSearchOpen]);
+
   const toggleMobileMenu = () => {
     setIsMobileMenuOpen(!isMobileMenuOpen);
     if (isSearchOpen) setIsSearchOpen(false);
@@ -101,6 +116,10 @@ const Navbar = () => {
   };
 
   const handleSearch = (e) => {
+    if (e.key === 'Escape') {
+      setIsSearchOpen(false);
+      return;
+    }
     if (e.key === 'Enter') {
       if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
       const trimmed = searchQuery.trim();
@@ -187,6 +206,7 @@ const Navbar = () => {
           {/* Search */}
           <div className={`search-container ${isSearchOpen ? 'search-active' : ''}`}>
             <input
+              ref={searchInputRef}
               type="text"
               placeholder="ស្វែងរកទំនិញ..."
               className="search-input"
@@ -194,7 +214,7 @@ const Navbar = () => {
               onChange={handleSearchChange}
               onKeyDown={handleSearch}
             />
-            <button className="search-button" onClick={toggleSearch} title="ស្វែងរក">
+            <button type="button" className="search-button" onClick={toggleSearch} title="ស្វែងរក" aria-label="ស្វែងរកទំនិញ">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 className="search-icon"

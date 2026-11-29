@@ -1132,3 +1132,31 @@
     width: 100%;
   }
 }
+
+
+/* Enforce vertical stacking on Cart header & crisp Khmer typography */
+.cart-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: 'Kantumruy Pro', 'Poppins', sans-serif;
+}
+
+.cart-badge {
+  margin-bottom: 0.9rem;
+}
+
+.cart-title {
+  display: block;
+  width: 100%;
+  line-height: 1.35;
+  font-family: 'Kantumruy Pro', 'Poppins', sans-serif;
+}
+
+@media (max-width: 576px) {
+  .cart-title {
+    font-size: 1.75rem;
+  }
+}

@@ -43,12 +43,19 @@ body, button, input, select, textarea {
   -moz-osx-font-smoothing: grayscale;
 }
 
+html {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 body {
   margin: 0;
   background: var(--gradient-dark);
   background-attachment: fixed;
   color: var(--text-light);
   min-height: 100vh;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 /* Fix Khmer typography breaking / clipping */
