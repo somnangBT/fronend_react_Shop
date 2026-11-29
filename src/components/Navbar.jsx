@@ -17,6 +17,7 @@ const Navbar = () => {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const dropdownRef = useRef(null);
+  const searchRef = useRef(null);
   const searchInputRef = useRef(null);
   const searchDebounceRef = useRef(null);
 
@@ -53,17 +54,22 @@ const Navbar = () => {
     };
   }, []);
 
-  // Click outside to close Account dropdown
+  // Click or touch outside to close Account dropdown & Search box
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setIsAccountDropdownOpen(false);
       }
+      if (searchRef.current && !searchRef.current.contains(event.target)) {
+        setIsSearchOpen(false);
+      }
     };
 
     document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('touchstart', handleClickOutside);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
     };
   }, []);
 
@@ -88,7 +94,7 @@ const Navbar = () => {
   };
 
   const toggleSearch = () => {
-    setIsSearchOpen(!isSearchOpen);
+    setIsSearchOpen((prev) => !prev);
     if (isMobileMenuOpen) setIsMobileMenuOpen(false);
     if (isAccountDropdownOpen) setIsAccountDropdownOpen(false);
   };
@@ -204,7 +210,7 @@ const Navbar = () => {
         {/* Action Buttons */}
         <div className="nav-actions">
           {/* Search */}
-          <div className={`search-container ${isSearchOpen ? 'search-active' : ''}`}>
+          <div ref={searchRef} className={`search-container ${isSearchOpen ? 'search-active' : ''}`}>
             <input
               ref={searchInputRef}
               type="text"

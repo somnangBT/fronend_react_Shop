@@ -308,6 +308,7 @@
   height: 100%;
   width: 40px;
   opacity: 0;
+  pointer-events: none;
   transition: var(--transition-normal);
 }
 
@@ -320,6 +321,7 @@
 .search-active .search-input {
   width: 200px;
   opacity: 1;
+  pointer-events: auto;
 }
 
 .search-button {
