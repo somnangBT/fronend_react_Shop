@@ -59,6 +59,15 @@ const resolveHeroMedia = (raw, baseUrl, autoplayMuted = true) => {
     };
   }
 
+  // Pinterest Pin URL or Official Embed Widget
+  const pinMatch = val.match(/(?:pinterest\.[a-z.]+\/pin\/|assets\.pinterest\.com\/ext\/embed\.html\?[^#]*id=)(\d+)/i);
+  if (pinMatch && pinMatch[1]) {
+    return {
+      type: 'iframe',
+      src: `https://assets.pinterest.com/ext/embed.html?id=${pinMatch[1]}`,
+    };
+  }
+
   // Google Drive video preview
   const driveMatch = val.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([A-Za-z0-9_-]+)/i);
   if (driveMatch && driveMatch[1]) {
