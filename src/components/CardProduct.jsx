@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useCart } from "../CartContext";
 import { KhmerDivider, KhmerCorner, KhmerFrieze, KhmerPediment, KhmerPhkaChan, KhmerTevada } from "./KhmerOrnament";
@@ -6,16 +6,37 @@ import { formatKHR } from "../utils/currency";
 import { API_BASE_URL as API_URL } from "../config/api";
 import "./styles/CardProduct.css";
 
+const ITEMS_PER_PAGE = 8; // 2 rows × 4 products per row on desktop
+
+const getPaginationItems = (current, total) => {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const items = [1];
+  const left = Math.max(2, current - 1);
+  const right = Math.min(total - 1, current + 1);
+
+  if (left > 2) items.push("ellipsis-left");
+  for (let i = left; i <= right; i += 1) {
+    items.push(i);
+  }
+  if (right < total - 1) items.push("ellipsis-right");
+  items.push(total);
+  return items;
+};
+
 const CardProduct = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { addToCart } = useCart();
+  const gridTopRef = useRef(null);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [activeCategory, setActiveCategory] = useState("all");
   const [searchTerm, setSearchTerm] = useState(() => new URLSearchParams(location.search).get("q") || "");
   const [categories, setCategories] = useState(["all"]);
+  const [currentPage, setCurrentPage] = useState(1);
 
   // Fetch categories from API
   const fetchCategories = useCallback(async () => {
@@ -136,6 +157,27 @@ const CardProduct = () => {
       );
     });
   }, [products, activeCategory, searchTerm]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * ITEMS_PER_PAGE;
+
+  const paginatedProducts = useMemo(() => {
+    return filteredProducts.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+  }, [filteredProducts, startIndex]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeCategory, searchTerm]);
+
+  const handlePageChange = (page) => {
+    const nextPage = Math.max(1, Math.min(page, totalPages));
+    if (nextPage === safePage) return;
+    setCurrentPage(nextPage);
+    if (gridTopRef.current) {
+      gridTopRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   const calculateDiscountedPrice = (price, discount) => {
     const originalPrice = parseFloat(price);
@@ -286,7 +328,7 @@ const CardProduct = () => {
         </div>
 
         {/* Dynamic Category Filter Pills */}
-        <div className="category-filter">
+        <div className="category-filter" ref={gridTopRef}>
           {categories.map((category) => (
             <button
               key={category}
@@ -315,8 +357,9 @@ const CardProduct = () => {
             </button>
           </div>
         ) : (
+          <>
           <div className="products-grid">
-            {filteredProducts.map((product) => {
+            {paginatedProducts.map((product) => {
               const catName = product.category?.cat_name || "ទំនិញ";
               const rawPrice = parseFloat(product.price) || 0;
               const discountPct = parseFloat(product.discount) || 0;
@@ -450,6 +493,59 @@ const CardProduct = () => {
               );
             })}
           </div>
+
+          <div className="products-pagination-bar">
+            <div className="products-pagination-summary">
+              បង្ហាញ {startIndex + 1}–{Math.min(startIndex + ITEMS_PER_PAGE, filteredProducts.length)} នៃ {filteredProducts.length} មុខទំនិញ
+              {totalPages > 1 ? ` • ទំព័រ ${safePage} / ${totalPages}` : ""}
+            </div>
+
+            {totalPages > 1 && (
+              <nav className="products-pagination" aria-label="ទំព័របញ្ជីមុខទំនិញ">
+                <button
+                  type="button"
+                  className="pagination-btn pagination-nav-btn"
+                  onClick={() => handlePageChange(safePage - 1)}
+                  disabled={safePage <= 1}
+                >
+                  ‹ មុន
+                </button>
+
+                <div className="pagination-pages">
+                  {getPaginationItems(safePage, totalPages).map((item) => {
+                    if (typeof item === "string") {
+                      return (
+                        <span key={item} className="pagination-ellipsis" aria-hidden="true">
+                          …
+                        </span>
+                      );
+                    }
+                    return (
+                      <button
+                        key={item}
+                        type="button"
+                        className={`pagination-btn ${item === safePage ? "active" : ""}`}
+                        onClick={() => handlePageChange(item)}
+                        aria-current={item === safePage ? "page" : undefined}
+                      >
+                        {item}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  className="pagination-btn pagination-nav-btn"
+                  onClick={() => handlePageChange(safePage + 1)}
+                  disabled={safePage >= totalPages}
+                >
+                  បន្ទាប់ ›
+                </button>
+              </nav>
+            )}
+          </div>
+          </>
         )}
       </div>
     </section>
