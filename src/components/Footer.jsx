@@ -106,6 +106,7 @@ const Footer = () => {
               <h3 className="footer-links-title">មុខទំនិញ</h3>
               <ul className="footer-links-list">
                 <li><Link to="/products" className="footer-link">📦 មុខទំនិញទាំងអស់</Link></li>
+                <li><Link to="/categories" className="footer-link">🗂️ ប្រភេទទំនិញទាំងអស់</Link></li>
                 <li><Link to="/#products" className="footer-link">🔥 ទំនិញលក់ដាច់</Link></li>
                 <li><Link to="/#features" className="footer-link">⭐ គុណភាព & សេវាកម្ម</Link></li>
                 <li><Link to="/cart" className="footer-link">🛒 កន្ត្រកទំនិញ</Link></li>

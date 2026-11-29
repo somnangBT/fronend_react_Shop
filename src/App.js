@@ -5,6 +5,7 @@ import { AuthProvider } from './AuthContext';
 import Navbar from './components/Navbar';
 import Homepage from './components/pages/Homepage';
 import Products from './components/pages/Products';
+import Categories from './components/pages/Categories';
 import DetailProduct from './components/DetailProduct';
 import Footer from './components/Footer';
 import BackToTop from './components/BackToTop';
@@ -21,6 +22,7 @@ import Contactpage from './components/pages/Contactpage';
 const ROUTE_TITLES = {
   '/': 'LuckShop — ហាងលក់ទំនិញគ្រប់មុខអនឡាញកម្ពុជា',
   '/products': 'មុខទំនិញទាំងអស់ | LuckShop',
+  '/categories': 'ប្រភេទទំនិញទាំងអស់ | LuckShop',
   '/about': 'អំពីយើង | LuckShop',
   '/features': 'លក្ខណៈពិសេស | LuckShop',
   '/cart': 'កន្ត្រកទំនិញ | LuckShop',
@@ -108,6 +110,7 @@ function App() {
               <Routes>
                 <Route path="/" element={<Homepage />} />
                 <Route path="/products" element={<Products />} />
+                <Route path="/categories" element={<Categories />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/products/:id" element={<DetailProduct />} />
                 <Route path="/features" element={<Features />} />

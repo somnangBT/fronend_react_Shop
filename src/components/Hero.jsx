@@ -490,7 +490,7 @@ const Hero = () => {
               <span className="cta-pulse"></span>
             </button>
             <button
-              onClick={() => navigate('/products')}
+              onClick={() => navigate('/categories')}
               className="hero-cta-secondary hero-btn-cooked"
             >
               <span className="cta-icon">📦</span>

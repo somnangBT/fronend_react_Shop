@@ -185,6 +185,14 @@ const Navbar = () => {
                 🛍️ មុខទំនិញទាំងអស់
               </Link>
             </li>
+            <li className="nav-item">
+              <Link
+                to="/categories"
+                className={`nav-link ${location.pathname === '/categories' ? 'active' : ''}`}
+              >
+                🗂️ ប្រភេទទំនិញ
+              </Link>
+            </li>
             {/* Mobile Drawer Only Order History */}
             <li className="nav-item nav-item-drawer-only">
               <Link

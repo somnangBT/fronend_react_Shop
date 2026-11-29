@@ -1,0 +1,340 @@
+.categories-page {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #1a1a2e 100%);
+}
+
+.categories-directory-section {
+  position: relative;
+  padding: 5.5rem 0 1rem;
+  overflow: hidden;
+}
+
+.categories-container {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  position: relative;
+  z-index: 2;
+}
+
+.categories-toolbar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2.25rem;
+}
+
+.categories-search-wrap {
+  width: 100%;
+  max-width: 520px;
+  position: relative;
+}
+
+.categories-search-input {
+  width: 100%;
+  padding: 12px 44px 12px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  background: rgba(15, 23, 42, 0.85);
+  color: #f8fafc;
+  font-size: 0.94rem;
+  outline: none;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+  font-family: 'Kantumruy Pro', 'Poppins', sans-serif;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.categories-search-input:focus {
+  border-color: #ff9f1c;
+  box-shadow: 0 0 0 3px rgba(255, 159, 28, 0.18);
+}
+
+.categories-search-clear {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+  border: none;
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  cursor: pointer;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.categories-stats-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.category-all-pill {
+  padding: 0.5rem 1.2rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 107, 53, 0.35);
+  background: rgba(15, 23, 42, 0.85);
+  color: #f8fafc;
+  font-family: 'Kantumruy Pro', 'Poppins', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.category-all-pill:hover,
+.category-all-pill.active {
+  background: linear-gradient(135deg, #ff6b35 0%, #f59e0b 100%);
+  border-color: #ff9f1c;
+  color: #ffffff;
+  box-shadow: 0 4px 18px rgba(255, 107, 53, 0.35);
+}
+
+.categories-total-pill {
+  padding: 0.48rem 1rem;
+  border-radius: 999px;
+  background: rgba(46, 196, 182, 0.14);
+  border: 1px solid rgba(46, 196, 182, 0.35);
+  color: #5eead4;
+  font-family: 'Kantumruy Pro', 'Poppins', sans-serif;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+/* 4-Column Category Directory Grid (2 rows × 4 cards = 8 per page on desktop) */
+.categories-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.category-directory-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  background: rgba(26, 26, 46, 0.95);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 107, 53, 0.16);
+  overflow: hidden;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.3);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.category-directory-card:hover {
+  transform: translateY(-6px);
+  border-color: #ff9f1c;
+  box-shadow: 0 16px 40px rgba(255, 107, 53, 0.22);
+}
+
+.category-directory-card.is-active {
+  border-color: #ff6b35;
+  box-shadow: 0 0 0 2px rgba(255, 107, 53, 0.4), 0 16px 40px rgba(255, 107, 53, 0.28);
+}
+
+.category-card-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #0f172a;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem;
+}
+
+.category-card-blur {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(16px) brightness(0.42) saturate(1.2);
+  transform: scale(1.12);
+  z-index: 1;
+}
+
+.category-card-img {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+  transition: transform 0.3s ease;
+}
+
+.category-directory-card:hover .category-card-img {
+  transform: scale(1.04);
+}
+
+.category-count-badge {
+  position: absolute;
+  bottom: 0.55rem;
+  left: 0.6rem;
+  z-index: 4;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: #f8fafc;
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-family: 'Kantumruy Pro', 'Poppins', sans-serif;
+}
+
+.category-selected-badge {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.6rem;
+  z-index: 4;
+  padding: 0.24rem 0.65rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff6b35, #f59e0b);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-family: 'Kantumruy Pro', 'Poppins', sans-serif;
+}
+
+.category-card-body {
+  padding: 1rem 1.1rem;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.category-card-name {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #ffffff;
+  font-family: 'Kantumruy Pro', 'Poppins', sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.category-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-family: 'Kantumruy Pro', 'Poppins', sans-serif;
+}
+
+.category-card-price {
+  color: #2ec4b6;
+  font-weight: 600;
+}
+
+.category-card-action {
+  color: #ff9f1c;
+  font-weight: 600;
+}
+
+/* Results Banner above filtered products */
+.category-results-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+  padding: 1.15rem 1.35rem;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(255, 107, 53, 0.25);
+}
+
+.category-results-eyebrow {
+  display: block;
+  font-size: 0.78rem;
+  color: #ff9f1c;
+  font-weight: 600;
+  font-family: 'Kantumruy Pro', 'Poppins', sans-serif;
+  margin-bottom: 0.2rem;
+}
+
+.category-results-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #ffffff;
+  font-family: 'Kantumruy Pro', 'Poppins', sans-serif;
+}
+
+.category-results-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.category-clear-btn,
+.category-open-products-btn {
+  padding: 0.5rem 1rem;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  font-family: 'Kantumruy Pro', 'Poppins', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.category-clear-btn {
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+}
+
+.category-clear-btn:hover {
+  background: rgba(239, 68, 68, 0.25);
+  color: #ffffff;
+}
+
+.category-open-products-btn {
+  background: rgba(46, 196, 182, 0.14);
+  border: 1px solid rgba(46, 196, 182, 0.4);
+  color: #5eead4;
+}
+
+.category-open-products-btn:hover {
+  background: rgba(46, 196, 182, 0.26);
+  color: #ffffff;
+}
+
+@media (max-width: 1023px) {
+  .categories-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+@media (max-width: 575px) {
+  .categories-container {
+    padding: 0 1rem;
+  }
+
+  .categories-directory-section {
+    padding: 4.5rem 0 0.5rem;
+  }
+
+  .categories-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .category-results-title {
+    font-size: 1.12rem;
+  }
+}

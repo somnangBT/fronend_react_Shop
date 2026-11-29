@@ -4,41 +4,39 @@ import { useCart } from "../CartContext";
 import { KhmerDivider, KhmerCorner, KhmerFrieze, KhmerPediment, KhmerPhkaChan, KhmerTevada } from "./KhmerOrnament";
 import { formatKHR } from "../utils/currency";
 import { API_BASE_URL as API_URL } from "../config/api";
+import { PaginationControls, resolveMediaUrl } from "../utils/pagination";
 import "./styles/CardProduct.css";
 
 const ITEMS_PER_PAGE = 8; // 2 rows × 4 products per row on desktop
+const QUICK_CATEGORY_LIMIT = 6;
 
-const getPaginationItems = (current, total) => {
-  if (total <= 7) {
-    return Array.from({ length: total }, (_, i) => i + 1);
-  }
-  const items = [1];
-  const left = Math.max(2, current - 1);
-  const right = Math.min(total - 1, current + 1);
-
-  if (left > 2) items.push("ellipsis-left");
-  for (let i = left; i <= right; i += 1) {
-    items.push(i);
-  }
-  if (right < total - 1) items.push("ellipsis-right");
-  items.push(total);
-  return items;
-};
-
-const CardProduct = () => {
+const CardProduct = ({
+  controlledCategory,
+  onCategoryChange = null,
+  prefetchedProducts = null,
+  prefetchedCategories = null,
+  externalLoading = null,
+  hideHeader = false,
+  hideCategoryFilter = false,
+  sectionTitleBanner = null,
+}) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { addToCart } = useCart();
   const gridTopRef = useRef(null);
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState(Array.isArray(prefetchedProducts) ? prefetchedProducts : []);
+  const [loading, setLoading] = useState(externalLoading !== null ? externalLoading : true);
   const [error, setError] = useState(null);
   const [activeCategory, setActiveCategory] = useState("all");
   const [searchTerm, setSearchTerm] = useState(() => new URLSearchParams(location.search).get("q") || "");
-  const [categories, setCategories] = useState(["all"]);
+  const [categories, setCategories] = useState(
+    Array.isArray(prefetchedCategories) ? prefetchedCategories : ["all"]
+  );
   const [currentPage, setCurrentPage] = useState(1);
 
-  // Fetch categories from API
+  const effectiveCategory = controlledCategory !== undefined ? controlledCategory : activeCategory;
+
+  // Fetch categories from API unless supplied by parent
   const fetchCategories = useCallback(async () => {
     try {
       const response = await fetch(`${API_URL}/api/categories`);
@@ -86,9 +84,21 @@ const CardProduct = () => {
   }, []);
 
   useEffect(() => {
-    fetchCategories();
-    fetchProducts();
-  }, [fetchCategories, fetchProducts]);
+    if (Array.isArray(prefetchedCategories)) {
+      setCategories(prefetchedCategories);
+    } else if (prefetchedCategories === null) {
+      fetchCategories();
+    }
+  }, [prefetchedCategories, fetchCategories]);
+
+  useEffect(() => {
+    if (Array.isArray(prefetchedProducts)) {
+      setProducts(prefetchedProducts);
+      setLoading(externalLoading !== null ? externalLoading : false);
+    } else if (prefetchedProducts === null) {
+      fetchProducts();
+    }
+  }, [prefetchedProducts, externalLoading, fetchProducts]);
 
   // Handle URL query parameters (?category=... and ?q=...)
   useEffect(() => {
@@ -144,9 +154,9 @@ const CardProduct = () => {
       );
     }
 
-    if (activeCategory === "all") return list;
+    if (effectiveCategory === "all") return list;
 
-    const actLower = activeCategory.toLowerCase();
+    const actLower = effectiveCategory.toLowerCase();
     return list.filter(({ category }) => {
       if (!category?.cat_name) return false;
       const catLower = category.cat_name.toLowerCase();
@@ -156,7 +166,7 @@ const CardProduct = () => {
         actLower.includes(catLower)
       );
     });
-  }, [products, activeCategory, searchTerm]);
+  }, [products, effectiveCategory, searchTerm]);
 
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / ITEMS_PER_PAGE));
   const safePage = Math.min(currentPage, totalPages);
@@ -168,7 +178,7 @@ const CardProduct = () => {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [activeCategory, searchTerm]);
+  }, [effectiveCategory, searchTerm]);
 
   const handlePageChange = (page) => {
     const nextPage = Math.max(1, Math.min(page, totalPages));
@@ -188,8 +198,25 @@ const CardProduct = () => {
   };
 
   const handleCategoryFilter = (category) => {
-    setActiveCategory(category);
+    if (onCategoryChange) {
+      onCategoryChange(category);
+    } else {
+      setActiveCategory(category);
+    }
   };
+
+  const visibleCategoryPills = useMemo(() => {
+    const base = categories.slice(0, QUICK_CATEGORY_LIMIT + 1);
+    if (
+      effectiveCategory &&
+      effectiveCategory !== "all" &&
+      !base.includes(effectiveCategory) &&
+      categories.includes(effectiveCategory)
+    ) {
+      return [...base, effectiveCategory];
+    }
+    return base;
+  }, [categories, effectiveCategory]);
 
   const handleViewDetails = (productId) => {
     const productCard = document.querySelector(
@@ -255,28 +282,31 @@ const CardProduct = () => {
 
   return (
     <section className="products-section khmer-bg-watermark" id="products">
-      <KhmerFrieze />
+      {!hideHeader && <KhmerFrieze />}
       <div className="products-container">
-        {/* Section Header */}
-        <div className="products-header">
-          <KhmerPediment width={360} />
-          <div className="products-sub-badge-wrapper" style={{ width: '100%', display: 'flex', justifyContent: 'center', margin: '0.8rem 0' }}>
-            <div className="products-sub-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
-              <KhmerTevada size={22} />
-              <KhmerPhkaChan size={15} />
-              <span>🛍️ ហាងលក់ទំនិញគ្រប់មុខ • គុណភាពខ្ពស់ • តម្លៃសមរម្យ</span>
-              <KhmerPhkaChan size={15} />
+        {!hideHeader ? (
+          <div className="products-header">
+            <KhmerPediment width={360} />
+            <div className="products-sub-badge-wrapper" style={{ width: '100%', display: 'flex', justifyContent: 'center', margin: '0.8rem 0' }}>
+              <div className="products-sub-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem' }}>
+                <KhmerTevada size={22} />
+                <KhmerPhkaChan size={15} />
+                <span>🛍️ ហាងលក់ទំនិញគ្រប់មុខ • គុណភាពខ្ពស់ • តម្លៃសមរម្យ</span>
+                <KhmerPhkaChan size={15} />
+              </div>
             </div>
+            <h2 className="products-title">បញ្ជីមុខទំនិញទាំងអស់ (All Products)</h2>
+            <KhmerDivider />
+            <p className="products-description">
+              ជ្រើសរើសទំនិញគ្រប់ប្រភេទតាមតម្រូវការរបស់អ្នក គុណភាពខ្ពស់ តម្លៃសមរម្យ ទូទាត់ងាយស្រួលតាម Bakong KHQR / ABA និងដឹកជញ្ជូនរហ័សដល់ទីតាំង។
+            </p>
           </div>
-          <h2 className="products-title">បញ្ជីមុខទំនិញទាំងអស់ (All Products)</h2>
-          <KhmerDivider />
-          <p className="products-description">
-            ជ្រើសរើសទំនិញគ្រប់ប្រភេទតាមតម្រូវការរបស់អ្នក គុណភាពខ្ពស់ តម្លៃសមរម្យ ទូទាត់ងាយស្រួលតាម Bakong KHQR / ABA និងដឹកជញ្ជូនរហ័សដល់ទីតាំង។
-          </p>
-        </div>
+        ) : (
+          sectionTitleBanner
+        )}
 
         {/* Instant Auto-Search Box (0ms client filter) */}
-        <div style={{ maxWidth: '480px', margin: '0 auto 1.25rem', position: 'relative' }}>
+        <div ref={gridTopRef} style={{ maxWidth: '480px', margin: '0 auto 1.25rem', position: 'relative' }}>
           <input
             type="text"
             value={searchTerm}
@@ -328,17 +358,28 @@ const CardProduct = () => {
         </div>
 
         {/* Dynamic Category Filter Pills */}
-        <div className="category-filter" ref={gridTopRef}>
-          {categories.map((category) => (
-            <button
-              key={category}
-              className={`category-btn ${activeCategory === category ? "active" : ""}`}
-              onClick={() => handleCategoryFilter(category)}
-            >
-              {getCategoryLabel(category)}
-            </button>
-          ))}
-        </div>
+        {!hideCategoryFilter && (
+          <div className="category-filter">
+            {visibleCategoryPills.map((category) => (
+              <button
+                key={category}
+                className={`category-btn ${effectiveCategory === category ? "active" : ""}`}
+                onClick={() => handleCategoryFilter(category)}
+              >
+                {getCategoryLabel(category)}
+              </button>
+            ))}
+            {categories.length > 1 && (
+              <button
+                type="button"
+                className="category-btn category-browse-all-btn"
+                onClick={() => navigate("/categories")}
+              >
+                🗂️ ប្រភេទទាំងអស់ ({categories.length - 1}) →
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Products Grid */}
         {filteredProducts.length === 0 ? (
@@ -348,9 +389,11 @@ const CardProduct = () => {
             <button
               className="category-btn active"
               onClick={() => {
-                setActiveCategory("all");
+                handleCategoryFilter("all");
                 setSearchTerm("");
-                if (location.search) navigate("/products", { replace: true });
+                if (location.pathname === "/products" && location.search) {
+                  navigate("/products", { replace: true });
+                }
               }}
             >
               បង្ហាញទាំងអស់
@@ -367,11 +410,7 @@ const CardProduct = () => {
                 ? parseFloat(calculateDiscountedPrice(rawPrice, discountPct))
                 : rawPrice;
               const hasEffectiveDiscount = discountPct > 0 && finalPriceNum.toFixed(2) !== rawPrice.toFixed(2);
-              const resolvedImgSrc = product.image
-                ? product.image.startsWith("http")
-                  ? product.image
-                  : `${API_URL}${product.image.startsWith("/") ? "" : "/"}${product.image}`
-                : "/logo512.png";
+              const resolvedImgSrc = resolveMediaUrl(product.image, API_URL);
 
               return (
                 <div
@@ -494,57 +533,15 @@ const CardProduct = () => {
             })}
           </div>
 
-          <div className="products-pagination-bar">
-            <div className="products-pagination-summary">
-              បង្ហាញ {startIndex + 1}–{Math.min(startIndex + ITEMS_PER_PAGE, filteredProducts.length)} នៃ {filteredProducts.length} មុខទំនិញ
-              {totalPages > 1 ? ` • ទំព័រ ${safePage} / ${totalPages}` : ""}
-            </div>
-
-            {totalPages > 1 && (
-              <nav className="products-pagination" aria-label="ទំព័របញ្ជីមុខទំនិញ">
-                <button
-                  type="button"
-                  className="pagination-btn pagination-nav-btn"
-                  onClick={() => handlePageChange(safePage - 1)}
-                  disabled={safePage <= 1}
-                >
-                  ‹ មុន
-                </button>
-
-                <div className="pagination-pages">
-                  {getPaginationItems(safePage, totalPages).map((item) => {
-                    if (typeof item === "string") {
-                      return (
-                        <span key={item} className="pagination-ellipsis" aria-hidden="true">
-                          …
-                        </span>
-                      );
-                    }
-                    return (
-                      <button
-                        key={item}
-                        type="button"
-                        className={`pagination-btn ${item === safePage ? "active" : ""}`}
-                        onClick={() => handlePageChange(item)}
-                        aria-current={item === safePage ? "page" : undefined}
-                      >
-                        {item}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <button
-                  type="button"
-                  className="pagination-btn pagination-nav-btn"
-                  onClick={() => handlePageChange(safePage + 1)}
-                  disabled={safePage >= totalPages}
-                >
-                  បន្ទាប់ ›
-                </button>
-              </nav>
-            )}
-          </div>
+          <PaginationControls
+            currentPage={safePage}
+            totalPages={totalPages}
+            totalItems={filteredProducts.length}
+            itemsPerPage={ITEMS_PER_PAGE}
+            itemLabel="មុខទំនិញ"
+            ariaLabel="ទំព័របញ្ជីមុខទំនិញ"
+            onPageChange={handlePageChange}
+          />
           </>
         )}
       </div>
