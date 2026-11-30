@@ -1860,3 +1860,45 @@ body {
     font-size: 0.67rem;
   }
 }
+
+
+/* ===== GOOGLEBOT / SEO FIX =====
+   Problem: Googlebot captures screenshot before JS-driven animations complete,
+   causing Hero to appear blank/dark in Search Console LIVE TEST.
+   
+   Root cause: .hero-content, .hero-badge, etc. have opacity:0 + animation-delay
+   so they are invisible until fadeInUp animation runs.
+   
+   Fix: Use very short animation-delay (0.05s) override at high specificity,
+   and disable animations for prefers-reduced-motion users (accessibility).
+===== */
+
+/* Accessibility: show content instantly for reduced-motion users */
+@media (prefers-reduced-motion: reduce) {
+  .hero-content,
+  .hero-badge,
+  .hero-title,
+  .hero-subtitle,
+  .hero-description,
+  .hero-actions,
+  .hero-visual,
+  .hero-stats,
+  .hero-scroll-hint,
+  .hero-carousel-slide,
+  .hero-carousel-content {
+    opacity: 1 !important;
+    animation: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* SEO: Override long animation delays so Googlebot can see hero content.
+   The fadeInUp keyframe already animates to opacity:1 (via animation-fill-mode:forwards)
+   — we just shorten the initial delay so the renderer captures content in time. */
+.hero-section .hero-content {
+  animation-delay: 0.05s !important;
+}
+.hero-section .hero-badge {
+  animation-delay: 0.1s !important;
+}
