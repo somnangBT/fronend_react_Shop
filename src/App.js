@@ -19,28 +19,103 @@ import Account from './components/Account';
 import About from './components/About';
 import Contactpage from './components/pages/Contactpage';
 
-const ROUTE_TITLES = {
-  '/': 'LuckShop — ហាងលក់ទំនិញគ្រប់មុខអនឡាញកម្ពុជា',
-  '/products': 'មុខទំនិញទាំងអស់ | LuckShop',
-  '/categories': 'ប្រភេទទំនិញទាំងអស់ | LuckShop',
-  '/about': 'អំពីយើង | LuckShop',
-  '/features': 'លក្ខណៈពិសេស | LuckShop',
-  '/cart': 'កន្ត្រកទំនិញ | LuckShop',
-  '/checkout': 'ទូទាត់ប្រាក់ KHQR | LuckShop',
-  '/account/orders': 'តាមដានការបញ្ជាទិញ | LuckShop',
-  '/contact': 'ទំនាក់ទំនង | LuckShop',
-  '/login': 'ចូលគណនី | LuckShop',
-  '/register': 'ចុះឈ្មោះ | LuckShop',
-  '/account': 'គណនីរបស់ខ្ញុំ | LuckShop',
+const SITE_ORIGIN = 'https://luckshop-kh.vercel.app';
+const DEFAULT_DESCRIPTION =
+  'LuckShop Cambodia ហាងលក់ទំនិញគ្រប់មុខគុណភាពខ្ពស់នៅកម្ពុជា។ កម្ម៉ង់ងាយស្រួល ទូទាត់រហ័សតាម Bakong KHQR និង ABA KHQR ដឹកជញ្ជូនរហ័សទាន់ចិត្ត។';
+
+const ROUTE_META = {
+  '/': {
+    title: 'LuckShop — ហាងលក់ទំនិញគ្រប់មុខអនឡាញកម្ពុជា',
+    description: DEFAULT_DESCRIPTION,
+  },
+  '/products': {
+    title: 'មុខទំនិញទាំងអស់ | LuckShop',
+    description: 'ទស្សនា និងស្វែងរកមុខទំនិញគ្រប់ប្រភេទរបស់ LuckShop Cambodia ជាមួយតម្លៃសមរម្យ និងទូទាត់ KHQR រហ័ស។',
+  },
+  '/categories': {
+    title: 'ប្រភេទទំនិញទាំងអស់ | LuckShop',
+    description: 'រុករកទំនិញតាមប្រភេទនីមួយៗរបស់ LuckShop — អេឡិចត្រូនិច សម្លៀកបំពាក់ ភេសជ្ជៈ និងទំនិញចម្រុះ។',
+  },
+  '/about': {
+    title: 'អំពីយើង | LuckShop',
+    description: 'ស្វែងយល់អំពី LuckShop Cambodia គុណភាពទំនិញ សេវាកម្មអតិថិជន និងការដឹកជញ្ជូនរហ័សទាន់ចិត្ត។',
+  },
+  '/features': {
+    title: 'លក្ខណៈពិសេស | LuckShop',
+    description: 'លក្ខណៈពិសេសនៃសេវាកម្ម LuckShop៖ ទំនិញគុណភាពពិត ទូទាត់ KHQR ងាយស្រួល និងតាមដានការដឹកជញ្ជូនច្បាស់លាស់។',
+  },
+  '/cart': {
+    title: 'កន្ត្រកទំនិញ | LuckShop',
+    description: DEFAULT_DESCRIPTION,
+    robots: 'noindex, follow',
+  },
+  '/checkout': {
+    title: 'ទូទាត់ប្រាក់ KHQR | LuckShop',
+    description: DEFAULT_DESCRIPTION,
+    robots: 'noindex, follow',
+  },
+  '/account/orders': {
+    title: 'តាមដានការបញ្ជាទិញ | LuckShop',
+    description: DEFAULT_DESCRIPTION,
+    robots: 'noindex, follow',
+  },
+  '/contact': {
+    title: 'ទំនាក់ទំនង | LuckShop',
+    description: 'ទាក់ទងមកកាន់ LuckShop Cambodia សម្រាប់ព័ត៌មានបន្ថែម ការកម្ម៉ង់ទំនិញ និងសេវាជំនួយអតិថិជន។',
+  },
+  '/login': {
+    title: 'ចូលគណនី | LuckShop',
+    description: DEFAULT_DESCRIPTION,
+    robots: 'noindex, follow',
+  },
+  '/register': {
+    title: 'ចុះឈ្មោះ | LuckShop',
+    description: DEFAULT_DESCRIPTION,
+    robots: 'noindex, follow',
+  },
+  '/account': {
+    title: 'គណនីរបស់ខ្ញុំ | LuckShop',
+    description: DEFAULT_DESCRIPTION,
+    robots: 'noindex, follow',
+  },
 };
+
+function upsertHeadTag(selector, createTagName, attributes) {
+  let el = document.head.querySelector(selector);
+  if (!el) {
+    el = document.createElement(createTagName);
+    document.head.appendChild(el);
+  }
+  Object.entries(attributes).forEach(([key, value]) => {
+    el.setAttribute(key, value);
+  });
+}
 
 function RouteTitleUpdater() {
   const { pathname } = useLocation();
   useEffect(() => {
-    const matchedTitle = pathname.startsWith('/products/')
-      ? 'ព័ត៌មានលម្អិតទំនិញ | LuckShop'
-      : ROUTE_TITLES[pathname] || 'មិនមានទំព័រនេះទេ | LuckShop';
-    document.title = matchedTitle;
+    const isProductDetail = pathname.startsWith('/products/');
+    const routeConfig = isProductDetail
+      ? {
+          title: 'ព័ត៌មានលម្អិតទំនិញ | LuckShop',
+          description: 'មើលព័ត៌មានលម្អិត តម្លៃ និងកម្ម៉ង់ទំនិញពី LuckShop Cambodia តាម Bakong KHQR / ABA។',
+        }
+      : ROUTE_META[pathname] || {
+          title: 'មិនមានទំព័រនេះទេ | LuckShop',
+          description: DEFAULT_DESCRIPTION,
+          robots: 'noindex, nofollow',
+        };
+
+    const normalizedPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
+    const canonicalUrl = `${SITE_ORIGIN}${normalizedPath}`;
+
+    document.title = routeConfig.title;
+    upsertHeadTag('link[rel="canonical"]', 'link', { rel: 'canonical', href: canonicalUrl });
+    upsertHeadTag('meta[name="description"]', 'meta', { name: 'description', content: routeConfig.description });
+    upsertHeadTag('meta[name="robots"]', 'meta', { name: 'robots', content: routeConfig.robots || 'index, follow' });
+    upsertHeadTag('meta[property="og:title"]', 'meta', { property: 'og:title', content: routeConfig.title });
+    upsertHeadTag('meta[property="og:description"]', 'meta', { property: 'og:description', content: routeConfig.description });
+    upsertHeadTag('meta[property="og:url"]', 'meta', { property: 'og:url', content: canonicalUrl });
   }, [pathname]);
   return null;
 }
