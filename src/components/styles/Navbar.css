@@ -52,7 +52,9 @@
   left: 0;
   right: 0;
   width: auto;
-  height: var(--navbar-height);
+  height: auto;
+  display: flex;
+  flex-direction: column;
   background: linear-gradient(180deg, rgba(26, 26, 46, 0.96) 0%, rgba(22, 33, 62, 0.94) 100%);
   backdrop-filter: blur(15px);
   z-index: 9999;
@@ -61,8 +63,72 @@
   font-family: 'Kantumruy Pro', 'Poppins', sans-serif;
 }
 
-.navbar.scrolled {
+.navbar.scrolled .nav-container {
   height: var(--navbar-height-scrolled);
+}
+
+.navbar.scrolled .promo-ticker {
+  display: none;
+}
+
+/* Promo ticker (scrolling announcements) */
+.promo-ticker {
+  height: 34px;
+  flex-shrink: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(90deg, #ea580c 0%, #f97316 55%, #ea580c 100%);
+  position: relative;
+  z-index: 2;
+}
+
+.promo-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: promoMarquee 30s linear infinite;
+}
+
+.promo-ticker:hover .promo-ticker-track {
+  animation-play-state: paused;
+}
+
+.promo-ticker-half {
+  display: flex;
+  align-items: center;
+}
+
+.promo-ticker-item {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding-left: 22px;
+}
+
+.promo-ticker-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.8);
+  margin-left: 22px;
+  flex-shrink: 0;
+}
+
+@keyframes promoMarquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.navbar.scrolled {
+  height: auto;
   background: linear-gradient(180deg, rgba(26, 26, 46, 0.98) 0%, rgba(22, 33, 62, 0.96) 100%);
   box-shadow: 0 5px 30px rgba(255, 107, 53, 0.15);
   border-bottom: 1px solid rgba(255, 107, 53, 0.25);
@@ -111,7 +177,8 @@
 .nav-container {
   width: 100%;
   max-width: 1380px;
-  height: 100%;
+  height: var(--navbar-height);
+  flex-shrink: 0;
   margin: 0 auto;
   padding: 0 1.25rem;
   display: flex;

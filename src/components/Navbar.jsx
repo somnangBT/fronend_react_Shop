@@ -6,6 +6,14 @@ import { KhmerFrieze } from './KhmerOrnament';
 import { API_BASE_URL } from '../config/api';
 import './styles/Navbar.css';
 
+const PROMO_ITEMS = [
+  'ដឹកជញ្ជូនឥតគិតថ្លៃ សម្រាប់ការកម្ម៉ង់ចាប់ពី $50 ឡើងទៅ',
+  'ទូទាត់ងាយស្រួលតាម Bakong KHQR និង ABA',
+  'ទំនិញថ្មីមកដល់រាល់សប្ដាហ៍',
+  'កម្ម៉ង់ថ្ងៃនេះ ដឹកជញ្ជូនរហ័សនៅភ្នំពេញ',
+  'LuckShop — ហាងអនឡាញទុកចិត្តរបស់អ្នក',
+];
+
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -146,6 +154,20 @@ const Navbar = () => {
 
   return (
     <header className={`navbar ${isScrolled ? 'scrolled' : ''}`}>
+      <div className="promo-ticker" aria-label="Announcements">
+        <div className="promo-ticker-track">
+          {[0, 1].map((half) => (
+            <div key={half} className="promo-ticker-half" aria-hidden={half === 1}>
+              {PROMO_ITEMS.map((text) => (
+                <span key={text} className="promo-ticker-item">
+                  {text}
+                  <span className="promo-ticker-dot"></span>
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
       <div className="nav-grid-overlay"></div>
       <div className="nav-glow-orb nav-glow-1"></div>
       <div className="nav-container">
