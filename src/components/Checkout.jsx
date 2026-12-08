@@ -125,6 +125,7 @@ const Checkout = () => {
     return !valid;
   });
   const autoSubmittedMd5Ref = useRef(null);
+  const registeredMd5Ref = useRef(null);
   const userToggledEditRef = useRef(false);
   const fetchedHistoryRef = useRef(false);
 
@@ -444,6 +445,53 @@ const Checkout = () => {
       if (!silent) setCheckingPayment(false);
     }
   };
+
+  // Register this Bakong KHQR with the server the moment it is shown, so the
+  // backend cron can confirm the payment and create the order even if the
+  // customer closes this page right after paying (PayWay-callback style).
+  useEffect(() => {
+    if (
+      paymentMethod !== 'khqr' ||
+      khqrProvider !== 'bakong' ||
+      !isDeliveryValid ||
+      !khqrData?.md5 ||
+      paidVerified ||
+      orderComplete ||
+      registeredMd5Ref.current === khqrData.md5
+    ) {
+      return;
+    }
+    registeredMd5Ref.current = khqrData.md5;
+    const headers = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
+    if (user?.token && user.token !== 'token_placeholder') {
+      headers.Authorization = `Bearer ${user.token}`;
+    }
+    fetch(`${API_BASE_URL}/api/bakong/register-pending`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        khqr_md5: khqrData.md5,
+        customer_name: customerName.trim(),
+        name: customerName.trim(),
+        email: user?.email || '',
+        phone: phone.trim(),
+        shipping_address: shippingAddress.trim(),
+        address: shippingAddress.trim(),
+        notes: notes.trim() || null,
+        promo_code: promoCode || null,
+        tax: parseFloat(taxes) || 0,
+        shipping: parseFloat(shipping) || 0,
+        items: cartItems.map(item => ({
+          product_id: item.pro_id || item.id,
+          pro_id: item.pro_id || item.id,
+          quantity: parseInt(item.quantity) || 1,
+          price: parseFloat(item.price) || 0,
+          discount: parseFloat(item.discount) || 0
+        })),
+      }),
+    }).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paymentMethod, khqrProvider, isDeliveryValid, khqrData, paidVerified, orderComplete]);
 
   // Auto-poll NBC Bakong Open API every 3 seconds while Bakong KHQR is active
   useEffect(() => {
